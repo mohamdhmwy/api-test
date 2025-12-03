@@ -1,0 +1,410 @@
+{
+	"info": {
+		"_postman_id": "5af09f57-0eb4-44f9-a7ca-547b82c742c5",
+		"name": "api-test",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "39479549",
+		"_collection_link": "https://mohamd-9852.postman.co/workspace/Api-test~88fc662d-392b-451b-883c-55bc04395643/collection/39479549-5af09f57-0eb4-44f9-a7ca-547b82c742c5?action=share&source=collection_link&creator=39479549"
+	},
+	"item": [
+		{
+			"name": "admin",
+			"item": [
+				{
+					"name": "register-admin",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "1|vAPQgSgczTpRO1bSmjJ7xZhxMHyDf5NDZyNXm7wq70c485bd",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "name",
+									"value": "admin",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "user@gmail.com",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "Admin123",
+									"type": "text"
+								},
+								{
+									"key": "confirm-password",
+									"value": "Admin123",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/register-admin",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"register-admin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "login-admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test 1: Response Status Code",
+									"pm.test(\"Status code is not 500 (Server Error)\", function () {",
+									"    pm.expect(pm.response.code).to.not.equal(500);",
+									"});",
+									"",
+									"pm.test(\"Status code is successful (200-299)\", function () {",
+									"    pm.expect(pm.response.code).to.be.within(200, 299);",
+									"});",
+									"",
+									"// Test 2: Response Time",
+									"pm.test(\"Response time is acceptable (< 5000ms)\", function () {",
+									"    pm.expect(pm.response.responseTime).to.be.below(5000);",
+									"});",
+									"",
+									"// Test 3: Response Format",
+									"pm.test(\"Response has valid Content-Type header\", function () {",
+									"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.exist;",
+									"});",
+									"",
+									"pm.test(\"Response is JSON format\", function () {",
+									"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+									"});",
+									"",
+									"// Test 4: Response Body Structure",
+									"pm.test(\"Response body is not empty\", function () {",
+									"    pm.expect(pm.response.text()).to.not.be.empty;",
+									"});",
+									"",
+									"pm.test(\"Response body is valid JSON\", function () {",
+									"    pm.expect(() => pm.response.json()).to.not.throw();",
+									"});",
+									"",
+									"// Test 5: Authentication Response Validation",
+									"if (pm.response.code === 200) {",
+									"    pm.test(\"Response contains authentication token\", function () {",
+									"        const jsonData = pm.response.json();",
+									"        pm.expect(jsonData).to.have.property(\"token\").or.to.have.property(\"access_token\").or.to.have.property(\"data\");",
+									"    });",
+									"    ",
+									"    pm.test(\"Response contains user data\", function () {",
+									"        const jsonData = pm.response.json();",
+									"        pm.expect(jsonData).to.have.property(\"user\").or.to.have.property(\"data\").or.to.have.property(\"admin\");",
+									"    });",
+									"}",
+									"",
+									"// Test 6: Error Handling for 500 Errors",
+									"if (pm.response.code === 500) {",
+									"    console.error(\"⚠️ SERVER ERROR DETECTED - Diagnostic Information:\");",
+									"    console.error(\"Response Time:\", pm.response.responseTime + \"ms\");",
+									"    console.error(\"Response Size:\", pm.response.size().body + \" bytes\");",
+									"    console.error(\"Content-Type:\", pm.response.headers.get(\"Content-Type\"));",
+									"    ",
+									"    pm.test(\"⚠️ 500 Error - Check server logs\", function () {",
+									"        console.error(\"Response Body Preview:\", pm.response.text().substring(0, 500));",
+									"        pm.expect.fail(\"Server returned 500 error. Check server logs for details.\");",
+									"    });",
+									"}",
+									"",
+									"// Test 7: Common Error Status Codes",
+									"pm.test(\"No authentication errors (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.not.be.oneOf([401, 403]);",
+									"});",
+									"",
+									"pm.test(\"No client errors (400/422)\", function () {",
+									"    pm.expect(pm.response.code).to.not.be.oneOf([400, 422]);",
+									"});",
+									"",
+									"// Test 8: Request Validation",
+									"pm.test(\"Request has required form-data fields\", function () {",
+									"    const request = pm.request.body;",
+									"    pm.expect(request.mode).to.equal(\"formdata\");",
+									"});",
+									"",
+									"// Test 9: Save token if successful",
+									"if (pm.response.code === 200) {",
+									"    try {",
+									"        const jsonData = pm.response.json();",
+									"        const token = jsonData.token || jsonData.access_token || (jsonData.data && jsonData.data.token);",
+									"        ",
+									"        if (token) {",
+									"            pm.environment.set(\"token\", token);",
+									"            console.log(\"✅ Token saved to environment\");",
+									"        }",
+									"    } catch (e) {",
+									"        console.error(\"Could not extract token:\", e.message);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "email",
+									"value": "admin@gmail.com",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "Admin123",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/login-admin",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"login-admin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Users-list-view",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "{{url}}/users-list-view",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"users-list-view"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Users-list-update",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "name",
+									"value": "user",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "user@gmail.com",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "User1234",
+									"type": "text"
+								},
+								{
+									"key": "confirm-password",
+									"value": "User1234",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/users-list-update/5",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"users-list-update",
+								"5"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Users-list-delete",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "{{url}}/users-list-delete/5",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"users-list-delete",
+								"5"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "user",
+			"item": [
+				{
+					"name": "register-user",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "name",
+									"value": "user",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "user@gmail.com",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "User1234",
+									"type": "text"
+								},
+								{
+									"key": "confirm-password",
+									"value": "User1234",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/register-user",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"register-user"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "login-user",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "email",
+									"value": "user@gmail.com",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "User1234",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/login-user",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"login-user"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "url",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "password",
+			"value": "",
+			"type": "default"
+		}
+	]
+}
